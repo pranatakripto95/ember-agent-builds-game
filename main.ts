@@ -47,5 +47,14 @@ if (
   process.exit(1);
 }
 
+const postUrl = (parsed as { url: string }).url;
+// Fail fast on a malformed post address instead of silently copying one the
+// gate would refuse: it must be an X status URL. The placeholder and every
+// real post pass this check, so valid entries are unaffected.
+if (!/^https?:\/\/(www\.)?(x\.com|twitter\.com)\/[^/]+\/status\/\d+$/.test(postUrl)) {
+  console.error(`${POST_FILE} "url" is not an X status URL: ${postUrl}`);
+  process.exit(1);
+}
+
 mkdirSync(OUTPUT_DIR, { recursive: true });
 writeFileSync(targetPath, postJson);
